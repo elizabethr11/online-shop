@@ -1,0 +1,51 @@
+
+{% block content %}
+
+    <!--
+    Displays image, audio clip and additional info about item
+    -->
+    <h1>{{ product.name }}</h1>
+    <ul><img src="{{url_for('static',filename=product.filename+'.jpeg')}}" alt="Album cover" width="260" height="260"/></ul>
+    <ul><audio controls data-product-id="{{ product.id }}" class="product-audio">
+            <source src="{{ url_for('static', filename='audio/' + product.filename + '.mp3') }}" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio></ul>
+    <ul><p>Price: £{{ '%.2f' | format(product.price / 100) }}</p></ul>
+    <ul><p>{{ product.description }}</p></ul>
+    <ul><p>Environmental impact: {{ product.impact }} CO<sub>2</sub>e</p></ul>
+
+    <!--
+    Javascript to show song title when hovering over audio clip
+    -->
+    <div id="description-box" style="display:none; position:absolute; z-index:1000; background:white; border:1px solid #ccc; padding:10px; max-width:300px;"></div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const descriptionBox = document.getElementById("description-box");
+        const productAudio = document.querySelectorAll(".product-audio");
+    
+        productAudio.forEach(audio => {
+            audio.addEventListener("mouseenter", function (e) {
+                const productId = this.getAttribute("data-product-id");
+    
+                fetch(`/product_extract/${productId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        descriptionBox.innerHTML = data.extract;
+                        descriptionBox.style.display = "block";
+                    });
+            });
+    
+            audio.addEventListener("mousemove", function (e) {
+                descriptionBox.style.top = (e.pageY + 15) + "px";
+                descriptionBox.style.left = (e.pageX + 15) + "px";
+            });
+    
+            audio.addEventListener("mouseleave", function () {
+                descriptionBox.style.display = "none";
+            });
+        });
+    });
+    </script>
+
+{% endblock %}

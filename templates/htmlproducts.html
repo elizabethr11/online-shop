@@ -1,0 +1,13 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+    <!--
+    Page for individual items, includes form to add chosen number of item to basket
+    -->
+    {% include "productinfo.html" %}
+    <div class="col-md-3">
+        {{ wtf.quick_form(form) }}
+    </div>
+
+{% endblock %}

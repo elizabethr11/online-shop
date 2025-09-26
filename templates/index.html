@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+    
+{% block content %}
+    <h1>CD shop</h1>
+    <p>You are {% if not current_user.is_authenticated %}not {% endif %}logged in.</p>
+
+    <!--
+    Displays dropdown options to sort items
+    -->
+    <div class="row">
+        <div class="col-md-3">
+            <form method="GET" action="{{ url_for('index') }}" id="sortForm">
+                {{ sortform.hidden_tag() }}
+                <div>
+                    {{ sortform.sortField.label(class_='form-label') }}
+                    {{ sortform.sortField(class_='form-control', onchange="document.getElementById('sortForm').submit();") }}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!--
+    Displays items from database with images in static folder
+    -->
+    <ul>
+        {% for prod in product_list %}
+        <ul>
+            </br>
+            <a href= "{{url_for('singleProductPage', productId=prod.id)}}"><img src= "{{url_for('static',filename=prod.filename+'.jpeg')}}" alt="Album cover" width="150" height="150" class="product-img" data-product-id="{{ prod.id }}"/></a>
+            {{ prod.name }} - £{{ '%.2f' | format(prod.price / 100) }} - {{ prod.impact }} CO<sub>2</sub>e
+            <form method="POST" action="{{ url_for('add_basket') }}">
+                {{ forms[prod.id].hidden_tag() }}
+                {{ forms[prod.id].submit() }}
+            </form>
+        </ul>
+        {% endfor %}
+    </ul>
+
+    <!--
+    Javascript to show description when hovering over image of item
+    -->
+    <div id="description-box" style="display:none; position:absolute; z-index:1000; background:white; border:1px solid #ccc; padding:10px; max-width:300px;"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const descriptionBox = document.getElementById("description-box");
+            const productImages = document.querySelectorAll(".product-img");
+        
+            productImages.forEach(img => {
+                img.addEventListener("mouseenter", function (e) {
+                    const productId = this.getAttribute("data-product-id");
+        
+                    fetch(`/product_description/${productId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            descriptionBox.innerHTML = data.description;
+                            descriptionBox.style.display = "block";
+                        });
+                });
+        
+                img.addEventListener("mousemove", function (e) {
+                    descriptionBox.style.top = (e.pageY + 15) + "px";
+                    descriptionBox.style.left = (e.pageX + 15) + "px";
+                });
+        
+                img.addEventListener("mouseleave", function () {
+                    descriptionBox.style.display = "none";
+                });
+            });
+        });
+    </script>
+    
+{% endblock %}
+

@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+    
+{% block content %}
+    <!--
+    Displays form to enter card number, cvv and expiry date
+    Displays validation errors in red if there is any when form attempts to submit
+    -->
+    <h1>Checkout</h1>
+    {% if current_user.is_authenticated %}
+    <p>You are logged in as <b>{{ current_user.username }}</b>.</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('checkout') }}">
+        {{ cardform.hidden_tag() }}
+        <ul>
+            {{ cardform.card.label() }}
+            {{ cardform.card() }}
+        </ul>
+        <ul>
+            {{ cardform.cvv.label() }}
+            {{ cardform.cvv() }}
+        </ul>
+        <ul>
+            {{ cardform.expmonth.label() }}
+            {{ cardform.expmonth() }}
+        </ul>
+        <ul>
+            {{ cardform.expyear.label() }}
+            {{ cardform.expyear() }}
+        </ul>
+        <ul>
+            {% for error in cardform.card.errors %}
+                <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+        </ul>
+        <ul>
+            {{ cardform.submit() }}
+        </ul>
+    </form>
+{% endblock %}
+

@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+    
+
+{% block content %}
+<h1>Your basket</h1>
+    <!--
+    Displays all items in basket
+    -->
+    {% for item in basket_items %}
+        <ul>
+            {{ item[0] }} x {{ item[2] }}
+            <form method="POST" action="{{ url_for('remove_basket') }}">
+                {{ forms[item[1]].hidden_tag() }}
+                {{ forms[item[1]].submit() }}
+            </form>
+        </ul>
+    {% endfor %}
+
+    <!--
+    Option to view price in pounds/euros/dollars
+    -->
+    <div class="row">
+        <div class="col-md-3">
+            <form method="GET" action="{{ url_for('basket') }}" id="Currency">
+                {{ currency.hidden_tag() }}
+                <div>
+                    {{ currency.currency.label(class_='form-label') }}
+                    {{ currency.currency(class_='form-control', onchange="document.getElementById('Currency').submit();") }}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <p>Total price: {{totalprice}}</p>
+    <!--
+    Option to remove all items from basket
+    -->
+    <form method="POST" action="{{ url_for('empty_basket') }}">
+        {{ emptyform.hidden_tag() }}
+        {{ emptyform.submit(class="btn") }}
+    </form>
+{% endblock %}
+

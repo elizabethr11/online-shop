@@ -1,0 +1,11 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+    <!--
+    Page for individual items, after chosen number of items added to basket
+    -->
+    {% include "productinfo.html" %}
+    <p>Added to basket: {{ chosen_number }}</p>
+
+{% endblock %}

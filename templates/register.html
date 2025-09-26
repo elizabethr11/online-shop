@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block content %}
+
+    <!--
+    Displays form to enter username and password to register an account
+    Displays validation errors in red if there is any when form attempts to submit
+    -->
+    <h1>Register</h1>
+    
+    <div class="row">
+        <div class="col-md-3">
+            <form method="POST" action="{{ url_for('register') }}">
+                {{ form.hidden_tag() }}
+                <ul>
+                    {{ form.username.label() }}
+                    {{ form.username() }}
+                </ul>
+                <ul>
+                    {{ form.password.label() }}
+                    {{ form.password() }}
+                </ul>
+                <ul>
+                    {% for error in form.username.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                    {% endfor %}
+                </ul>
+                <ul>
+                    {{ form.submit() }}
+                </ul>
+            </form>
+        </div>
+    </div>
+
+{% endblock %}
